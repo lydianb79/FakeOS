@@ -47,7 +47,7 @@ Local builds are ad-hoc signed. For a notarized release, pass a Developer ID ide
 VERSION=1.2.0 SIGN_IDENTITY="Developer ID Application: …" NOTARY_PROFILE=notary ./build-app.sh
 ```
 
-To repackage an existing `dist/FakeOS.app` as a DMG without rebuilding, run `make-dmg.sh` with the same two signing variables.
+To repackage an existing `dist/FakeOS.app` as a DMG without rebuilding, run `make-dmg.sh` with the same two signing variables. The DMG window is drawn and laid out in code too: `dmg/background.swift` and `dmg/layout.swift`.
 
 **Blank icon on a local build?** If Finder showed the app at that path before it had an icon, macOS can keep that cached blank icon. Fresh copies, like a downloaded release, are unaffected. To clear the cache:
 

@@ -17,7 +17,26 @@ STAGE=$(mktemp -d)
 chmod 755 "$STAGE"   # becomes the volume root; mktemp makes it owner-only
 ditto "$APP" "$STAGE/FakeOS.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Fake OS" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov -quiet "$DMG"
+# Background: drawn in code, with 1x and 2x versions merged into one Retina TIFF.
+WORK=$(mktemp -d)
+swift dmg/background.swift "$WORK"
+mkdir "$STAGE/.background"
+tiffutil -cathidpicheck "$WORK/background.png" "$WORK/background@2x.png" -out "$WORK/raw.tiff" 2>/dev/null
+tiffutil -lzw "$WORK/raw.tiff" -out "$STAGE/.background/background.tiff" 2>/dev/null
+
+# Lay out the window on a writable image, then compress that into the final one.
+VOLUME="/Volumes/Fake OS"
+[[ ! -e "$VOLUME" ]] || { echo "Eject \"Fake OS\" in Finder first: its name is needed for the layout" >&2; exit 1; }
+hdiutil create -volname "Fake OS" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov -quiet "$WORK/rw.dmg"
+hdiutil attach "$WORK/rw.dmg" -readwrite -noverify -nobrowse -quiet
+trap 'hdiutil detach "$VOLUME" -force -quiet 2>/dev/null || true' EXIT
+swift dmg/layout.swift "$VOLUME"
+rm -rf "$VOLUME/.fseventsd"
+sync
+for _ in {1..10}; do hdiutil detach "$VOLUME" -quiet && break; sleep 1; done
+[[ ! -e "$VOLUME" ]] || { echo "Could not eject \"Fake OS\"" >&2; exit 1; }
+trap - EXIT
+hdiutil convert "$WORK/rw.dmg" -format UDZO -imagekey zlib-level=9 -ov -quiet -o "$DMG"
 if [[ -n "$SIGN_IDENTITY" ]]; then
   codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
 fi
