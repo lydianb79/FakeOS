@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds a release FakeOS.app in ./dist
+# Builds a release FakeOS.app in ./dist, plus FakeOS.zip and FakeOS.dmg
 #   VERSION=1.2.0        version to stamp
 #   SIGN_IDENTITY="..."  sign with this Developer ID Application identity (default: ad-hoc)
 #   NOTARY_PROFILE=...   also notarize and staple, using this `notarytool store-credentials` profile
@@ -84,4 +84,5 @@ if [[ -n "$NOTARY_PROFILE" ]]; then
   xcrun stapler staple "$APP"   # fails, and stops the script, unless Apple accepted the build
 fi
 (cd dist && rm -f FakeOS.zip && ditto -c -k --keepParent FakeOS.app FakeOS.zip)
+SIGN_IDENTITY="$SIGN_IDENTITY" NOTARY_PROFILE="$NOTARY_PROFILE" ./make-dmg.sh
 echo "Built $APP and dist/FakeOS.zip (v$VERSION build $BUILD, $(lipo -archs "$APP/Contents/MacOS/FakeOS"))"
