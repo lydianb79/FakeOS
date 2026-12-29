@@ -13,10 +13,7 @@ Everything, including the cursor, is drawn by the game in Swift and Metal. It re
 ## Download and play
 
 1. Download **FakeOS.zip** from the [latest release](https://github.com/lydianb79/FakeOS/releases/latest) and unzip it.
-2. The app isn't notarized, so the first time, **right-click FakeOS.app → Open → Open**. Or run:
-   ```bash
-   xattr -dr com.apple.quarantine FakeOS.app
-   ```
+2. Double-click **FakeOS.app**. It's signed and notarized by Apple, so macOS only asks you to confirm the first time.
 3. Turn the sound on. Headphones are best.
 
 Requires macOS 13 or later, on Apple silicon or Intel. **⌘Q always quits the real game.** Progress saves automatically. To start over, use the fake Apple menu → *Erase All Progress…*.
@@ -43,6 +40,12 @@ swift run FakeOS --windowed           # 1440×900 window
 ```
 
 `build-app.sh` builds a universal (Apple silicon + Intel) `dist/FakeOS.app` and `dist/FakeOS.zip`. It renders the app icon from code and compiles it into an asset catalog (`Assets.car` + `AppIcon.icns`), and it stamps a build number. Set the version with `VERSION=1.2.0 ./build-app.sh`.
+
+Local builds are ad-hoc signed. For a notarized release, pass a Developer ID identity and a `notarytool store-credentials` profile:
+
+```bash
+VERSION=1.2.0 SIGN_IDENTITY="Developer ID Application: …" NOTARY_PROFILE=notary ./build-app.sh
+```
 
 **Blank icon on a local build?** If Finder showed the app at that path before it had an icon, macOS can keep that cached blank icon. Fresh copies, like a downloaded release, are unaffected. To clear the cache:
 
